@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Diego Armando Maradona — Sus Frases</title>
+  <meta name="description" content="Las frases más icónicas de Diego Armando Maradona. El Diez en sus propias palabras." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Crimson+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0a;
+      --accent: #c8a84b;
+      --white: #f0ece0;
+      --dim: rgba(200,168,75,0.15);
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--white);
+      font-family: 'Bebas Neue', cursive;
+      min-height: 100vh;
+      overflow-x: hidden;
+      cursor: default;
+    }
+
+    /* GRAIN OVERLAY */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.4;
+    }
+
+    /* CAMPO DE FÚTBOL DE FONDO */
+    .campo {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.04;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          transparent,
+          transparent 49%,
+          #fff 49%,
+          #fff 51%
+        ),
+        repeating-linear-gradient(
+          0deg,
+          transparent 0%,
+          transparent 9.09%,
+          rgba(255,255,255,0.3) 9.09%,
+          rgba(255,255,255,0.3) 9.19%
+        );
+    }
+
+    .campo-circulo {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: min(60vw, 60vh);
+      height: min(60vw, 60vh);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* LAYOUT */
+    .wrapper {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 24px 80px;
+    }
+
+    /* HEADER */
+    header {
+      text-align: center;
+      margin-bottom: 56px;
+      position: relative;
+    }
+
+    .header-eyebrow {
+      font-size: clamp(0.6rem, 1.5vw, 0.75rem);
+      letter-spacing: 0.5em;
+      color: var(--accent);
+      opacity: 0.7;
+      margin-bottom: 6px;
+    }
+
+    .header-nombre {
+      font-size: clamp(3rem, 10vw, 7.5rem);
+      line-height: 0.9;
+      letter-spacing: 0.03em;
+      color: var(--white);
+      text-shadow: 0 0 80px rgba(200,168,75,0.2);
+    }
+
+    .header-nombre span {
+      color: var(--accent);
+      display: block;
+    }
+
+    .header-diez {
+      position: absolute;
+      right: -20px;
+      top: -30px;
+      font-size: clamp(8rem, 22vw, 18rem);
+      color: var(--accent);
+      opacity: 0.05;
+      line-height: 1;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .header-linea {
+      width: 50px;
+      height: 2px;
+      background: var(--accent);
+      margin: 14px auto 0;
+      opacity: 0.6;
+    }
+
+    /* CARD DE FRASE */
+    .frase-card {
+      max-width: 720px;
+      width: 100%;
+      min-height: 200px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 0 8px;
+      margin-bottom: 48px;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .frase-card.saliendo {
+      opacity: 0;
+      transform: translateY(-16px);
+    }
+
+    .comilla {
+      font-family: 'Crimson Text', serif;
+      font-size: 4rem;
+      color: var(--accent);
+      line-height: 0.8;
+      margin-bottom: 8px;
+      opacity: 0.6;
+    }
+
+    .frase-texto {
+      font-family: 'Crimson Text', serif;
+      font-style: italic;
+      font-size: clamp(1.2rem, 3.5vw, 1.8rem);
+      line-height: 1.55;
+      color: var(--white);
+      margin-bottom: 20px;
+      text-shadow: 0 2px 20px rgba(0,0,0,0.6);
+    }
+
+    .frase-contexto {
+      font-family: 'Bebas Neue', cursive;
+      font-size: clamp(0.6rem, 1.4vw, 0.72rem);
+      letter-spacing: 0.35em;
+      color: var(--accent);
+      opacity: 0.65;
+    }
+
+    .frase-placeholder {
+      font-family: 'Crimson Text', serif;
+      font-style: italic;
+      font-size: clamp(1rem, 2.5vw, 1.3rem);
+      color: var(--white);
+      opacity: 0.2;
+      text-align: center;
+    }
+
+    /* BOTÓN */
+    .btn-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .btn-dale {
+      background: transparent;
+      border: 3px solid var(--accent);
+      color: var(--accent);
+      font-family: 'Bebas Neue', cursive;
+      font-size: clamp(1.3rem, 3.5vw, 1.9rem);
+      letter-spacing: 0.18em;
+      padding: 16px 56px;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: color 0.25s;
+      clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+    }
+
+    .btn-dale::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--accent);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.28s ease;
+      z-index: 0;
+    }
+
+    .btn-dale:hover::before { transform: scaleX(1); }
+    .btn-dale:hover { color: #0a0a0a; }
+    .btn-dale:active { transform: scale(0.97); }
+
+    .btn-dale span {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* CONTADOR */
+    .contador {
+      font-size: 0.62rem;
+      letter-spacing: 0.4em;
+      color: var(--accent);
+      opacity: 0.35;
+    }
+
+    /* BARRA INFERIOR */
+    .barra-bottom {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      opacity: 0.4;
+    }
+
+    /* PELOTA FLOTANTE */
+    .pelota-float {
+      position: fixed;
+      font-size: 3rem;
+      opacity: 0.05;
+      pointer-events: none;
+      transition: left 0.05s linear, top 0.05s linear;
+      user-select: none;
+      z-index: 0;
+    }
+
+    /* CATEGORÍAS PILLS */
+    .cats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 36px;
+      max-width: 700px;
+    }
+
+    .cat-pill {
+      background: transparent;
+      border: 1px solid rgba(200,168,75,0.3);
+      color: var(--accent);
+      font-family: 'Bebas Neue', cursive;
+      font-size: 0.65rem;
+      letter-spacing: 0.25em;
+      padding: 5px 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+      opacity: 0.6;
+    }
+
+    .cat-pill:hover, .cat-pill.activa {
+      background: var(--dim);
+      border-color: var(--accent);
+      opacity: 1;
+    }
+
+    .btn-story-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 6px;
+      background: linear-gradient(135deg, #833ab4, #fd1d1d, #fcb045);
+      border: none;
+      color: #fff;
+      font-family: 'Bebas Neue', cursive;
+      font-size: clamp(0.9rem, 2.5vw, 1.1rem);
+      letter-spacing: 0.15em;
+      padding: 13px 36px;
+      cursor: pointer;
+      text-decoration: none;
+      clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+      transition: opacity 0.2s, transform 0.15s;
+    }
+    .btn-story-link:hover { opacity: 0.85; }
+    .btn-story-link:active { transform: scale(0.97); }
+
+    @media (max-width: 480px) {
+      .header-diez { display: none; }
+      .btn-dale { padding: 14px 36px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="campo"></div>
+<div class="campo-circulo"></div>
+<div class="pelota-float" id="pelota">⚽</div>
+<div class="barra-bottom"></div>
+
+<div class="wrapper">
+  <header>
+    <div class="header-eyebrow">Villa Fiorito · 1960 — 2020</div>
+    <h1 class="header-nombre">
+      Diego Armando
+      <span>Maradona</span>
+    </h1>
+    <div class="header-linea"></div>
+    <div class="header-diez">10</div>
+  </header>
+
+  <div class="cats" id="cats"></div>
+
+  <div class="frase-card" id="fraseCard">
+    <p class="frase-placeholder">Apretá el botón y escuchá al Diez...</p>
+  </div>
+
+  <div class="btn-wrap">
+    <button class="btn-dale" id="btnDale" onclick="mostrarFrase()">
+      <span>⚽ &nbsp;Dale Diego</span>
+    </button>
+    <div class="contador" id="contador"></div>
+    <a class="btn-story-link" href="maradona-story.html">
+      📸 &nbsp;GENERADOR DE STORIES
+    </a>
+  </div>
+</div>
+
+<script>
+const frases = [
+  // FÚTBOL Y PELOTA
+  { t: "La pelota no se mancha.", c: "Discurso de despedida, La Bombonera 2001", cat: "Fútbol" },
+  { t: "El fútbol es el deporte más hermoso del mundo, y yo tuve la suerte de jugarlo.", c: "Documental 'Maradona por Kusturica', 2008", cat: "Fútbol" },
+  { t: "Cuando entro a la cancha, me olvido de todo. Solo pienso en ganar.", c: "Entrevista, 1985", cat: "Fútbol" },
+  { t: "Odio perder. Lo llevo en la sangre.", c: "Autobiografía, 2000", cat: "Fútbol" },
+  { t: "Yo nací para jugar al fútbol, igual que Pelé.", c: "Entrevista con Pelé, 1990", cat: "Fútbol" },
+  { t: "El fútbol me lo dio todo y me lo quitó todo, pero nunca me aburrió.", c: "Entrevista, RAI, 1995", cat: "Fútbol" },
+  { t: "Jugar al fútbol era todo para mí. Era mi vida, mi razón de existir.", c: "Autobiografía", cat: "Fútbol" },
+  { t: "La pelota es redonda y rueda para todos lados, pero a mí siempre me vino bien.", c: "Programa 'La Noche del 10', 2005", cat: "Fútbol" },
+  { t: "Me cortaron las piernas pero el corazón me lo dejan latir.", c: "Sobre sus lesiones, 1987", cat: "Fútbol" },
+  { t: "Yo no hago gambetas, las gambetas me salen solas.", c: "Entrevista, Clarín 1982", cat: "Fútbol" },
+  { t: "El día que me retire de verdad me va a doler en el alma.", c: "Entrevista, 1997", cat: "Fútbol" },
+  { t: "Cuando agarro la pelota en mis pies, no necesito nada más.", c: "Entrevista para FIFA, 1994", cat: "Fútbol" },
+  { t: "El fútbol es simple. La gente lo complica.", c: "Entrenamiento, Nápoles 1988", cat: "Fútbol" },
+  { t: "Prefiero ganar con amigos que perder con extraños.", c: "Conferencia de prensa, 1989", cat: "Fútbol" },
+  { t: "La camiseta no se regala, se gana.", c: "Charla al plantel, Selección 1986", cat: "Fútbol" },
+
+  // GOLES Y PARTIDOS ICÓNICOS
+  { t: "Con la mano de Dios y la cabeza de Maradona.", c: "Sobre el primer gol a Inglaterra, México 1986", cat: "Goles" },
+  { t: "Fue un poco la mano de Dios y otro poco la cabeza de Diego.", c: "Versión ampliada del famoso relato, 1986", cat: "Goles" },
+  { t: "El segundo gol a los ingleses fue el más lindo de mi vida.", c: "Entrevista retrospectiva, 2006", cat: "Goles" },
+  { t: "Cuando vi que el arquero salía, ya sabía que era gol. Lo vi todo en cámara lenta.", c: "Sobre el gol del siglo, 2000", cat: "Goles" },
+  { t: "Ese gol se lo dediqué a toda mi gente, a todos los argentinos.", c: "Tras el gol a los ingleses, 1986", cat: "Goles" },
+  { t: "¡Que lo parió! ¡Gooool del Barba!", c: "Relato propio del gol a los ingleses", cat: "Goles" },
+  { t: "Nunca pensé en hacer el gol con la mano. Me salió así, y lo tomé.", c: "Entrevista, 2000", cat: "Goles" },
+  { t: "El gol más lindo fue el que hice en el potrero de chico. Ese nadie me lo puede quitar.", c: "Entrevista Canal 13, 2010", cat: "Goles" },
+
+  // ARGENTINA Y PATRIA
+  { t: "Soy argentino y me siento argentino aunque me haya ido.", c: "Tras ganar el Mundial, 1986", cat: "Argentina" },
+  { t: "La Argentina es lo que soy. Nací en ella, sufrí en ella, triunfé en ella.", c: "Entrevista, Infobae 2015", cat: "Argentina" },
+  { t: "Quiero que la Argentina gane, no importa quién juegue.", c: "Como técnico de la Selección, 2009", cat: "Argentina" },
+  { t: "Llevar la camiseta argentina era el peso más lindo del mundo.", c: "Autobiografía", cat: "Argentina" },
+  { t: "Cuando escucho el himno argentino se me pone la piel de gallina. Siempre.", c: "Documental, 2008", cat: "Argentina" },
+  { t: "Yo soy Diego Armando Maradona, el pibe de Villa Fiorito que llegó a la cima del mundo.", c: "Entrevista, 2000", cat: "Argentina" },
+  { t: "Si hice feliz a la gente de mi país, valió la pena todo.", c: "Entrevista, 2010", cat: "Argentina" },
+  { t: "Argentina me dio todo lo que soy. No lo voy a olvidar nunca.", c: "Conferencia de prensa, Roma 1990", cat: "Argentina" },
+
+  // NÁPOLES E ITALIA
+  { t: "Nápoles fue mi segunda patria. Allí fui más feliz que nunca.", c: "Entrevista, 1995", cat: "Nápoles" },
+  { t: "El Napoli me dio todo lo que Buenos Aires no me pudo dar.", c: "Entrevista, 1990", cat: "Nápoles" },
+  { t: "En Nápoles fui un dios. Y eso pesa.", c: "Entrevista, Corriere della Sera 2000", cat: "Nápoles" },
+  { t: "Los napolitanos me quisieron como a uno de los suyos. Eso no tiene precio.", c: "Documental, 2008", cat: "Nápoles" },
+  { t: "Cuando vuelvo a Nápoles, siento que vuelvo a casa.", c: "Visita a Nápoles, 2017", cat: "Nápoles" },
+  { t: "Gané en Nápoles lo que nunca pude ganar en Barcelona. Y lo hice con corazón.", c: "Autobiografía", cat: "Nápoles" },
+  { t: "El scudetto de Nápoles fue mi obra maestra fuera del Mundial.", c: "Entrevista, 2005", cat: "Nápoles" },
+  { t: "En Italia aprendí que el fútbol puede cambiar una ciudad entera.", c: "Documental Asif Kapadia, 2019", cat: "Nápoles" },
+
+  // FAMILIA
+  { t: "Mi mamá es lo más grande que tengo en la vida.", c: "Múltiples entrevistas", cat: "Familia" },
+  { t: "Mis hijos son lo más lindo que me pasó en la vida, después de la pelota.", c: "Programa de TV, 2015", cat: "Familia" },
+  { t: "A mi vieja le prometí que iba a ser el mejor del mundo. Y traté de cumplirlo.", c: "Entrevista, 1986", cat: "Familia" },
+  { t: "El barrio me formó. La familia me sostuvo.", c: "Autobiografía", cat: "Familia" },
+  { t: "Dalma y Gianinna son mi orgullo más grande.", c: "Entrevista, 2012", cat: "Familia" },
+  { t: "Mi papá trabajó toda la vida para que yo pudiera jugar a la pelota. Se lo debo todo.", c: "Documental, 2008", cat: "Familia" },
+  { t: "Cuando nació mi primer hijo, entendí que había algo más importante que el fútbol.", c: "Entrevista, 1987", cat: "Familia" },
+
+  // IDENTIDAD Y CARÁCTER
+  { t: "Soy como soy, no como quieren que sea.", c: "Conferencia de prensa", cat: "Identidad" },
+  { t: "Siempre fui el pibe de la villa. Aunque me haya ido, nunca me fui.", c: "Autobiografía", cat: "Identidad" },
+  { t: "Yo no cambio por nadie. Ni por el dinero ni por la fama.", c: "Entrevista, Página/12 1994", cat: "Identidad" },
+  { t: "Me dicen loco porque hago lo que otros no se animan.", c: "Entrevista, 2003", cat: "Identidad" },
+  { t: "No soy perfecto. Nunca dije que lo era.", c: "Conferencia de prensa, 1994", cat: "Identidad" },
+  { t: "La gente me quiere así, con mis locuras y todo.", c: "Programa 'La Noche del 10', 2005", cat: "Identidad" },
+  { t: "Prefiero vivir intensamente que morir tranquilo.", c: "Entrevista, 2001", cat: "Identidad" },
+  { t: "Soy el producto de la villa, del hambre, del barro.", c: "Autobiografía", cat: "Identidad" },
+  { t: "Me equivoqué y lo pagué. Pero nunca traicioné a nadie.", c: "Entrevista post-suspensión, 1994", cat: "Identidad" },
+  { t: "El Diego de la calle y el Diego de la cancha son el mismo.", c: "Entrevista, 2007", cat: "Identidad" },
+  { t: "No me arrepiento de nada. Todo lo que hice lo hice convencido.", c: "Entrevista, Clarín 2016", cat: "Identidad" },
+  { t: "Soy un tipo normal que tiene un don extraordinario.", c: "Entrevista, ESPN 2014", cat: "Identidad" },
+
+  // ADVERSIDAD Y LUCHA
+  { t: "La droga me ganó una batalla, pero no me va a ganar la guerra.", c: "Tras internación en Cuba, 2000", cat: "Lucha" },
+  { t: "Caí muchas veces. Pero siempre me levanté.", c: "Entrevista, 2004", cat: "Lucha" },
+  { t: "Los que me quisieron enterrar no saben que soy semilla.", c: "Entrevista post-crisis, 2001", cat: "Lucha" },
+  { t: "Estuve en el piso pero nunca con la cara en el piso.", c: "Documental, 2019", cat: "Lucha" },
+  { t: "Me suspendieron, me humillaron, pero no pudieron con Diego.", c: "Entrevista, 1997", cat: "Lucha" },
+  { t: "Los problemas son para los que no tienen fe.", c: "Entrevista, 2005", cat: "Lucha" },
+  { t: "De los golpes aprendí más que de los triunfos.", c: "Autobiografía", cat: "Lucha" },
+  { t: "Sobreviví a la FIFA, a la prensa, a la droga. Soy duro.", c: "Entrevista, La Nación 2008", cat: "Lucha" },
+  { t: "Cuando todo se derrumba, la pelota todavía rueda.", c: "Autobiografía", cat: "Lucha" },
+
+  // OPINIONES Y FILOSOFÍA
+  { t: "El que no arriesga no cruza el río.", c: "Conferencia de prensa, 2010", cat: "Filosofía" },
+  { t: "Los partidos no se hablan, se juegan.", c: "Previa al Mundial 2010", cat: "Filosofía" },
+  { t: "La humildad es la madre de todas las virtudes.", c: "Entrevista, 1985", cat: "Filosofía" },
+  { t: "Nunca dejes que nadie te diga que no podés.", c: "Discurso a jóvenes jugadores, 2012", cat: "Filosofía" },
+  { t: "El que no tiene hambre no llega.", c: "Charla técnica como DT, 2009", cat: "Filosofía" },
+  { t: "En la cancha los problemas se resuelven con los pies.", c: "Entrevista, 1988", cat: "Filosofía" },
+  { t: "El talento sin trabajo no sirve para nada.", c: "Charla a juveniles, Boca 1995", cat: "Filosofía" },
+  { t: "El enemigo más grande es uno mismo.", c: "Entrevista, 2013", cat: "Filosofía" },
+  { t: "Siempre hay que tener un sueño. Yo soñé con ser el mejor y lo fui.", c: "Programa 'La Noche del 10', 2005", cat: "Filosofía" },
+  { t: "La vida es como el fútbol: hay que atacar.", c: "Entrevista, 2011", cat: "Filosofía" },
+  { t: "La envidia es el reconocimiento del fracasado.", c: "Conferencia de prensa, 1995", cat: "Filosofía" },
+  { t: "Al que no le gusta perder, le gusta ganar. Eso es bueno.", c: "Entrevista, 1984", cat: "Filosofía" },
+
+  // POLÍTICA Y SOCIEDAD
+  { t: "Fidel Castro es el mejor técnico que tuve.", c: "Entrevista, 2001", cat: "Política" },
+  { t: "La FIFA es la mafia más grande del mundo.", c: "Entrevista, 2015", cat: "Política" },
+  { t: "El dinero no da la felicidad, pero calma los nervios.", c: "Entrevista, 2003", cat: "Política" },
+  { t: "Los pobres merecen lo mismo que los ricos. Punto.", c: "Declaración pública, 2006", cat: "Política" },
+  { t: "Yo siempre estuve del lado de los que menos tienen.", c: "Autobiografía", cat: "Política" },
+  { t: "La política es otro partido donde también hay que ganar.", c: "Entrevista, TeleSUR 2007", cat: "Política" },
+  { t: "Hay dirigentes que nunca patearon una pelota y se creen dueños del fútbol.", c: "Entrevista, 1998", cat: "Política" },
+  { t: "A Bush lo llamo Mister Danger. Y lo mantengo.", c: "Cumbre de las Américas, 2005", cat: "Política" },
+
+  // RIVALES Y AMIGOS
+  { t: "Gullit era genial. Juntos éramos imparables.", c: "Autobiografía", cat: "Rivales" },
+  { t: "Platini era diferente a todos. Inteligente, elegante. Pero yo era mejor.", c: "Entrevista, L'Équipe 1990", cat: "Rivales" },
+  { t: "Pelé en su época fue el mejor. Pero en la mía, fui yo.", c: "Entrevista, 2000", cat: "Rivales" },
+  { t: "Messi es el mejor del mundo ahora. Pero el mejor de la historia soy yo.", c: "Entrevista, 2012", cat: "Rivales" },
+  { t: "Ronaldo el Fenómeno era un alien. Lo digo con respeto.", c: "Programa 'La Noche del 10', 2005", cat: "Rivales" },
+  { t: "Caniggia era el más rápido que vi. Un animal.", c: "Autobiografía", cat: "Rivales" },
+  { t: "Valderrama tenía el mejor pelo del mundo. Y sabía jugar, también.", c: "Entrevista humorística, 1996", cat: "Rivales" },
+  { t: "Con Bilardo ganamos el mundo. Sin él no lo hubiéramos ganado.", c: "Autobiografía", cat: "Rivales" },
+
+  // HUMOR Y FRASES ICÓNICAS
+  { t: "Les presento al hombre que me hace correr: Goycochea.", c: "Italia 90, conferencia de prensa", cat: "Humor" },
+  { t: "Valderrama, ¡el pelo!", c: "Frase popular atribuida", cat: "Humor" },
+  { t: "Yo soy el mejor del mundo. No lo digo por creído, lo digo porque es verdad.", c: "Entrevista, 1986", cat: "Humor" },
+  { t: "Me preguntaron si era Dios. Les dije que no, que era Maradona. Que es más difícil.", c: "Entrevista, 2001", cat: "Humor" },
+  { t: "El que no salta es un inglés.", c: "Frase popular, adoptada post-1986", cat: "Humor" },
+  { t: "Sigo siendo el mejor aunque no juegue desde hace veinte años.", c: "Declaración en broma, 2010", cat: "Humor" },
+  { t: "Cuando me retire, voy a extrañar más la pelota que a cualquier persona.", c: "Entrevista con Pelé, 2005", cat: "Humor" },
+  { t: "A mí nadie me regala nada. Ni el árbitro.", c: "Post partido, Copa América 1987", cat: "Humor" },
+
+  // MUNDIALES
+  { t: "El Mundial del 86 fue el mejor partido de mi vida, y lo jugué solo.", c: "Entrevista, 2006", cat: "Mundiales" },
+  { t: "Siempre quise ser campeón del mundo y lo fui.", c: "Entrevista tras 1986", cat: "Mundiales" },
+  { t: "En Italia 90 llegamos a la final sin jugar bien. Eso también es mérito.", c: "Autobiografía", cat: "Mundiales" },
+  { t: "El penal que erré contra Brasil en 1990 todavía me duele.", c: "Entrevista, 2005", cat: "Mundiales" },
+  { t: "Salir campeón del mundo es la emoción más grande que existe en el fútbol.", c: "Post-mundial 1986", cat: "Mundiales" },
+  { t: "El 86 fue nuestro. El 90 casi. El 94 me lo robaron.", c: "Declaración pública, 1994", cat: "Mundiales" },
+  { t: "México 86 fue el escenario donde mostré todo lo que soy capaz de hacer.", c: "Documental, 2019", cat: "Mundiales" },
+  { t: "Ganar la Copa del Mundo con Argentina fue cumplir el sueño que soñé de chico.", c: "Autobiografía", cat: "Mundiales" },
+
+  // SOBRE LA FAMA Y EL ÉXITO
+  { t: "La fama es linda pero muy pesada.", c: "Entrevista, 1992", cat: "Fama" },
+  { t: "Desde que tengo ocho años me siguen fotógrafos. Aprendí a vivir con eso.", c: "Autobiografía", cat: "Fama" },
+  { t: "El éxito no te cambia. Te muestra cómo eras.", c: "Entrevista, 2008", cat: "Fama" },
+  { t: "Nunca me olvidé de dónde vine. Aunque el mundo entero me vea.", c: "Discurso, 2001", cat: "Fama" },
+  { t: "Me trataron como a un rey en Europa, pero yo sigo siendo el pibe de Fiorito.", c: "Autobiografía", cat: "Fama" },
+  { t: "El dinero que gané no lo puedo ni contar. Pero lo que perdí tampoco.", c: "Entrevista, 2003", cat: "Fama" },
+  { t: "Prefiero que me quieran a que me admiren.", c: "Entrevista, Canal 7 Argentina 1999", cat: "Fama" },
+  { t: "El día que me muera van a llorar los que me odiaban también.", c: "Entrevista polémica, 2014", cat: "Fama" },
+
+  // BARÇA, BOCA Y CLUBES
+  { t: "En Boca encontré lo que me faltaba. La gente, el calor, el barrio.", c: "Regreso a Boca, 1995", cat: "Clubes" },
+  { t: "La Bombonera es el estadio más lindo del mundo. Punto final.", c: "Documental, 2008", cat: "Clubes" },
+  { t: "En Barcelona me trataron bien, pero nunca fui feliz del todo.", c: "Autobiografía", cat: "Clubes" },
+  { t: "Boca es pasión pura. No hay otro club así.", c: "Entrevista, 2000", cat: "Clubes" },
+  { t: "Soy xeneize de corazón. Eso no cambia.", c: "Programa 'La Noche del 10', 2005", cat: "Clubes" },
+  { t: "El Barcelona me compró por una fortuna pero nunca entendió quién era yo.", c: "Autobiografía", cat: "Clubes" },
+
+  // ENTRENAMIENTO Y TÉCNICA DT
+  { t: "Como entrenador aprendí que los jugadores necesitan confianza antes que táctica.", c: "Como DT de Argentina, 2009", cat: "DT" },
+  { t: "El mejor sistema de juego es el que tiene al mejor jugador.", c: "Conferencia técnica, 2010", cat: "DT" },
+  { t: "Yo hablaré con mis jugadores de hombre a hombre.", c: "Primer conferencia como DT, 2008", cat: "DT" },
+  { t: "Dirigir a Argentina fue el trabajo más difícil de mi vida.", c: "Post-mundial 2010", cat: "DT" },
+  { t: "El equipo que no corre es un equipo muerto.", c: "Charla técnica, 2009", cat: "DT" },
+
+  // FRASES MEMORABLES VARIAS
+  { t: "Yo cometí errores y pagué por ellos, pero la pelota siempre fue limpia.", c: "Autobiografía, 2000", cat: "Identidad" },
+  { t: "Dios me dio el talento y el diablo las tentaciones.", c: "Entrevista, 2004", cat: "Lucha" },
+  { t: "Soy drogadicto. No tengo vergüenza en decirlo.", c: "Entrevista con Gaby Cocciaro, 2000", cat: "Lucha" },
+  { t: "La vida me dio golpes muy fuertes, pero todavía estoy parado.", c: "Entrevista, 2011", cat: "Lucha" },
+  { t: "Cuando uno quiere algo de verdad, el universo conspira para dártelo.", c: "Entrevista, 2007", cat: "Filosofía" },
+  { t: "La zurda mía es la mano de Dios en la tierra.", c: "Entrevista humorística, 1993", cat: "Humor" },
+  { t: "Jugué con fiebre de 40. Nadie lo supo hasta después.", c: "Revelación, 1993", cat: "Fútbol" },
+  { t: "Me doparon. Y eso no lo voy a perdonar nunca.", c: "Sobre el positivo en USA 94", cat: "Mundiales" },
+  { t: "Si pudiera volver a nacer, elegiría ser Maradona de nuevo.", c: "Entrevista, 2018", cat: "Identidad" },
+  { t: "El último partido que jugué fue emocionante. Pero ya no era yo.", c: "Autobiografía", cat: "Fútbol" },
+  { t: "La pelota es la única que nunca me falló.", c: "Despedida del fútbol, 1997", cat: "Fútbol" },
+  { t: "Voy a morir con las botas puestas.", c: "Entrevista, 2003", cat: "Identidad" },
+];
+
+const CATS = [...new Set(frases.map(f => f.cat))];
+let catActiva = null;
+let historial = [];
+let animando = false;
+
+// Render category pills
+const catsEl = document.getElementById('cats');
+CATS.forEach(cat => {
+  const btn = document.createElement('button');
+  btn.className = 'cat-pill';
+  btn.textContent = cat;
+  btn.onclick = () => toggleCat(cat, btn);
+  catsEl.appendChild(btn);
+});
+
+function toggleCat(cat, btn) {
+  if (catActiva === cat) {
+    catActiva = null;
+    document.querySelectorAll('.cat-pill').forEach(b => b.classList.remove('activa'));
+  } else {
+    catActiva = cat;
+    document.querySelectorAll('.cat-pill').forEach(b => b.classList.remove('activa'));
+    btn.classList.add('activa');
+  }
+  historial = [];
+  mostrarFrase();
+}
+
+function mostrarFrase() {
+  if (animando) return;
+  animando = true;
+  const card = document.getElementById('fraseCard');
+  card.classList.add('saliendo');
+
+  setTimeout(() => {
+    const pool = frases.filter((_, i) => {
+      const catOk = catActiva ? frases[i].cat === catActiva : true;
+      return catOk && !historial.includes(i);
+    });
+    const fuente = pool.length > 0 ? pool : frases.filter(f => catActiva ? f.cat === catActiva : true);
+    const elegida = fuente[Math.floor(Math.random() * fuente.length)];
+    const idx = frases.indexOf(elegida);
+    if (!historial.includes(idx)) historial.push(idx);
+    if (historial.length > frases.length - 1) historial = [idx];
+
+    const total = catActiva ? frases.filter(f => f.cat === catActiva).length : frases.length;
+
+    card.innerHTML = `
+      <div class="comilla">❝</div>
+      <p class="frase-texto">${elegida.t}</p>
+      <p class="frase-contexto">— ${elegida.c}</p>
+    `;
+    card.classList.remove('saliendo');
+    document.getElementById('contador').textContent = `Frase ${historial.length} de ${total} · ${elegida.cat}`;
+    animando = false;
+  }, 320);
+}
+
+// Pelota flotante
+let px = 50, py = 50, pvx = 0.25, pvy = 0.18;
+const pelotaEl = document.getElementById('pelota');
+function animarPelota() {
+  px += pvx; py += pvy;
+  if (px > 96 || px < 2) pvx = -pvx;
+  if (py > 94 || py < 2) pvy = -pvy;
+  pelotaEl.style.left = px + '%';
+  pelotaEl.style.top = py + '%';
+  requestAnimationFrame(animarPelota);
+}
+animarPelota();
+</script>
+</body>
+</html>

@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+  <title>Maradona · Story</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Playfair+Display:ital,wght@0,700;1,400;1,700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --azul:    #001f5c;
+      --celeste: #74acdf;
+      --oro:     #c8a84b;
+      --blanco:  #f5f0e8;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #111;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Bebas Neue', cursive;
+      overflow: hidden;
+    }
+
+    /* ── STAGE: simulates phone screen ── */
+    .stage {
+      position: relative;
+      width: min(100vw, calc(100vh * 9/16));
+      height: min(100vh, calc(100vw * 16/9));
+      overflow: hidden;
+      background: var(--azul);
+    }
+
+    /* ── THEMES ── */
+    .stage.tema-azul   { --bg1: #001233; --bg2: #003580; --acc: var(--celeste); --txt: var(--blanco); }
+    .stage.tema-celeste{ --bg1: #74acdf; --bg2: #b8d4f0; --acc: var(--azul);   --txt: var(--azul);   }
+    .stage.tema-oro    { --bg1: #1a1200; --bg2: #3d2b00; --acc: var(--oro);     --txt: var(--blanco); }
+    .stage.tema-boca   { --bg1: #001f5c; --bg2: #001f5c; --acc: #f5c518;       --txt: var(--blanco); }
+    .stage.tema-napoli { --bg1: #0a3d62; --bg2: #1a6fa0; --acc: #ffffff;       --txt: var(--blanco); }
+
+    /* ── BACKGROUND ── */
+    .fondo {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(160deg, var(--bg1) 0%, var(--bg2) 100%);
+      transition: background 0.5s;
+    }
+
+    /* Líneas tipo campo */
+    .fondo::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        repeating-linear-gradient(0deg,
+          transparent 0%, transparent 6.2%,
+          rgba(255,255,255,0.03) 6.2%, rgba(255,255,255,0.03) 6.4%
+        );
+    }
+
+    /* Circulo central decorativo */
+    .circulo {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 85%;
+      padding-top: 85%;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.06);
+      pointer-events: none;
+    }
+
+    /* Número 10 ENORME de fondo */
+    .num-diez {
+      position: absolute;
+      bottom: -8%;
+      right: -5%;
+      font-size: 72vmin;
+      line-height: 1;
+      color: var(--acc);
+      opacity: 0.04;
+      pointer-events: none;
+      user-select: none;
+      letter-spacing: -0.05em;
+    }
+
+    /* ── BARRA SUPERIOR ── */
+    .barra-top {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 5px;
+      background: linear-gradient(90deg, var(--acc), transparent);
+      z-index: 10;
+    }
+
+    /* ── BANDERA LATERAL ── */
+    .bandera {
+      position: absolute;
+      left: 0;
+      top: 0; bottom: 0;
+      width: 7px;
+      display: flex;
+      flex-direction: column;
+      z-index: 10;
+    }
+    .bandera span {
+      flex: 1;
+    }
+    .bandera span:nth-child(1) { background: var(--celeste); }
+    .bandera span:nth-child(2) { background: var(--blanco); }
+    .bandera span:nth-child(3) { background: var(--celeste); }
+
+    /* ── CONTENIDO PRINCIPAL ── */
+    .contenido {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12% 12% 16%;
+      z-index: 5;
+      transition: opacity 0.3s, transform 0.3s;
+    }
+
+    .contenido.saliendo {
+      opacity: 0;
+      transform: translateY(-20px);
+    }
+
+    .pelota-deco {
+      font-size: 7vmin;
+      margin-bottom: 4vmin;
+      opacity: 0.85;
+      animation: flotar 3s ease-in-out infinite;
+    }
+
+    @keyframes flotar {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .cat-badge {
+      font-family: 'Bebas Neue', cursive;
+      font-size: 2.2vmin;
+      letter-spacing: 0.4em;
+      color: var(--acc);
+      opacity: 0.7;
+      margin-bottom: 3vmin;
+      text-transform: uppercase;
+    }
+
+    .comilla {
+      font-family: 'Playfair Display', serif;
+      font-size: 18vmin;
+      color: var(--acc);
+      line-height: 0.6;
+      margin-bottom: 2vmin;
+      opacity: 0.5;
+      align-self: flex-start;
+    }
+
+    .frase-txt {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: clamp(1rem, 5.5vmin, 2.2rem);
+      line-height: 1.45;
+      color: var(--txt);
+      text-align: center;
+      margin-bottom: 5vmin;
+      text-shadow: 0 2px 20px rgba(0,0,0,0.4);
+    }
+
+    .separador {
+      width: 40px;
+      height: 2px;
+      background: var(--acc);
+      margin-bottom: 3vmin;
+      opacity: 0.7;
+    }
+
+    .frase-ctx {
+      font-family: 'Bebas Neue', cursive;
+      font-size: 1.8vmin;
+      letter-spacing: 0.22em;
+      color: var(--acc);
+      opacity: 0.65;
+      text-align: center;
+      max-width: 80%;
+    }
+
+    /* ── FIRMA ABAJO ── */
+    .firma {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      padding: 4vmin 8vmin;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 10;
+      border-top: 1px solid rgba(255,255,255,0.07);
+    }
+
+    .firma-nombre {
+      font-family: 'Bebas Neue', cursive;
+      font-size: 3.5vmin;
+      letter-spacing: 0.1em;
+      color: var(--acc);
+      line-height: 1;
+    }
+
+    .firma-nombre small {
+      display: block;
+      font-size: 1.7vmin;
+      opacity: 0.55;
+      letter-spacing: 0.35em;
+    }
+
+    .firma-diez {
+      font-size: 8vmin;
+      color: var(--acc);
+      opacity: 0.6;
+    }
+
+    /* ── CONTROLES (fuera del story, abajo) ── */
+    .controles {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: #0a0a0a;
+      padding: 12px 16px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      z-index: 100;
+      border-top: 1px solid #222;
+    }
+
+    /* cuando está en modo "story puro" los controles se ocultan */
+    body.story-mode .controles { display: none; }
+    body.story-mode .stage {
+      width: 100vw;
+      height: 100vh;
+    }
+
+    .temas {
+      display: flex;
+      gap: 8px;
+    }
+
+    .tema-btn {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .tema-btn:hover { transform: scale(1.15); }
+    .tema-btn.activo { border-color: #fff; }
+    .tema-btn.t-azul    { background: linear-gradient(135deg, #001233, #003580); }
+    .tema-btn.t-celeste { background: linear-gradient(135deg, #74acdf, #b8d4f0); }
+    .tema-btn.t-oro     { background: linear-gradient(135deg, #1a1200, #c8a84b); }
+    .tema-btn.t-boca    { background: linear-gradient(135deg, #001f5c, #f5c518); }
+    .tema-btn.t-napoli  { background: linear-gradient(135deg, #0a3d62, #1a6fa0); }
+
+    .btns-row {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+      max-width: 400px;
+    }
+
+    .btn-next {
+      flex: 1;
+      background: transparent;
+      border: 2px solid #c8a84b;
+      color: #c8a84b;
+      font-family: 'Bebas Neue', cursive;
+      font-size: 1rem;
+      letter-spacing: 0.15em;
+      padding: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .btn-next:hover { background: #c8a84b; color: #0a0a0a; }
+
+    .btn-story {
+      flex: 1;
+      background: linear-gradient(135deg, #833ab4, #fd1d1d, #fcb045);
+      border: none;
+      color: #fff;
+      font-family: 'Bebas Neue', cursive;
+      font-size: 1rem;
+      letter-spacing: 0.1em;
+      padding: 10px;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .btn-story:hover { opacity: 0.85; }
+
+    .hint {
+      font-family: 'Bebas Neue', cursive;
+      font-size: 0.6rem;
+      letter-spacing: 0.25em;
+      color: #555;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+<!-- STORY CARD -->
+<div class="stage tema-azul" id="stage">
+  <div class="fondo"></div>
+  <div class="circulo"></div>
+  <div class="num-diez">10</div>
+  <div class="barra-top"></div>
+  <div class="bandera">
+    <span></span><span></span><span></span>
+  </div>
+
+  <div class="contenido" id="contenido">
+    <div class="pelota-deco">⚽</div>
+    <div class="cat-badge" id="catBadge">Sus palabras</div>
+    <div class="comilla">❝</div>
+    <p class="frase-txt" id="fraseTxt">La pelota no se mancha.</p>
+    <div class="separador"></div>
+    <p class="frase-ctx" id="fraseCtx">Discurso de despedida · La Bombonera · 2001</p>
+  </div>
+
+  <div class="firma">
+    <div class="firma-nombre">
+      Diego Armando<br>
+      <small>Maradona · 1960–2020</small>
+    </div>
+    <div class="firma-diez">10</div>
+  </div>
+</div>
+
+<!-- CONTROLES -->
+<div class="controles">
+  <div class="temas">
+    <button class="tema-btn t-azul activo"    onclick="setTema('azul',this)"    title="Argentina azul"></button>
+    <button class="tema-btn t-celeste"         onclick="setTema('celeste',this)" title="Celeste"></button>
+    <button class="tema-btn t-oro"             onclick="setTema('oro',this)"     title="Oro oscuro"></button>
+    <button class="tema-btn t-boca"            onclick="setTema('boca',this)"    title="Boca"></button>
+    <button class="tema-btn t-napoli"          onclick="setTema('napoli',this)"  title="Nápoles"></button>
+  </div>
+  <div class="btns-row">
+    <button class="btn-next" onclick="nuevaFrase()">⚽ &nbsp;NUEVA FRASE</button>
+    <button class="btn-story" onclick="modoStory()">📸 &nbsp;MODO STORY</button>
+  </div>
+  <a href="index.html" class="hint" style="color:#555;text-decoration:none;">← VOLVER A LA WEB PRINCIPAL</a>
+  <div class="hint">MODO STORY → CAPTURÁ PANTALLA → SUBILO A INSTAGRAM</div>
+</div>
+
+<script>
+const frases = [
+  { t: "La pelota no se mancha.", c: "Despedida · La Bombonera · 2001", cat: "Fútbol" },
+  { t: "Con la mano de Dios y la cabeza de Maradona.", c: "Sobre el gol a Inglaterra · México 1986", cat: "Goles" },
+  { t: "Soy como soy, no como quieren que sea.", c: "Conferencia de prensa", cat: "Identidad" },
+  { t: "El fútbol es el deporte más hermoso del mundo, y yo tuve la suerte de jugarlo.", c: "Documental · Kusturica · 2008", cat: "Fútbol" },
+  { t: "Mi mamá es lo más grande que tengo en la vida.", c: "Múltiples entrevistas", cat: "Familia" },
+  { t: "La droga me ganó una batalla, pero no me va a ganar la guerra.", c: "Tras internación en Cuba · 2000", cat: "Lucha" },
+  { t: "Nápoles fue mi segunda patria. Allí fui más feliz que nunca.", c: "Entrevista · 1995", cat: "Nápoles" },
+  { t: "Yo soy Diego Armando Maradona, el pibe de Villa Fiorito que llegó a la cima del mundo.", c: "Entrevista · 2000", cat: "Argentina" },
+  { t: "Siempre fui el pibe de la villa. Aunque me haya ido, nunca me fui.", c: "Autobiografía", cat: "Identidad" },
+  { t: "Caí muchas veces. Pero siempre me levanté.", c: "Entrevista · 2004", cat: "Lucha" },
+  { t: "Los que me quisieron enterrar no saben que soy semilla.", c: "Post-crisis · 2001", cat: "Lucha" },
+  { t: "El día que me muera van a llorar los que me odiaban también.", c: "Entrevista · 2014", cat: "Fama" },
+  { t: "Me preguntaron si era Dios. Les dije que no, que era Maradona. Que es más difícil.", c: "Entrevista · 2001", cat: "Humor" },
+  { t: "Cuando escucho el himno argentino se me pone la piel de gallina. Siempre.", c: "Documental · 2008", cat: "Argentina" },
+  { t: "El segundo gol a los ingleses fue el más lindo de mi vida.", c: "Entrevista · 2006", cat: "Goles" },
+  { t: "Odio perder. Lo llevo en la sangre.", c: "Autobiografía · 2000", cat: "Fútbol" },
+  { t: "En Boca encontré lo que me faltaba. La gente, el calor, el barrio.", c: "Regreso a Boca · 1995", cat: "Clubes" },
+  { t: "La pelota es la única que nunca me falló.", c: "Despedida del fútbol · 1997", cat: "Fútbol" },
+  { t: "Llevar la camiseta argentina era el peso más lindo del mundo.", c: "Autobiografía", cat: "Argentina" },
+  { t: "Si hice feliz a la gente de mi país, valió la pena todo.", c: "Entrevista · 2010", cat: "Argentina" },
+  { t: "El que no arriesga no cruza el río.", c: "Conferencia de prensa · 2010", cat: "Filosofía" },
+  { t: "Dios me dio el talento y el diablo las tentaciones.", c: "Entrevista · 2004", cat: "Lucha" },
+  { t: "Nunca dejes que nadie te diga que no podés.", c: "Discurso a jóvenes · 2012", cat: "Filosofía" },
+  { t: "El talento sin trabajo no sirve para nada.", c: "Charla a juveniles · 1995", cat: "Filosofía" },
+  { t: "La Bombonera es el estadio más lindo del mundo. Punto final.", c: "Documental · 2008", cat: "Clubes" },
+  { t: "La fama es linda pero muy pesada.", c: "Entrevista · 1992", cat: "Fama" },
+  { t: "El éxito no te cambia. Te muestra cómo eras.", c: "Entrevista · 2008", cat: "Fama" },
+  { t: "Prefiero que me quieran a que me admiren.", c: "Canal 7 Argentina · 1999", cat: "Fama" },
+  { t: "Voy a morir con las botas puestas.", c: "Entrevista · 2003", cat: "Identidad" },
+  { t: "Si pudiera volver a nacer, elegiría ser Maradona de nuevo.", c: "Entrevista · 2018", cat: "Identidad" },
+  { t: "Messi es el mejor del mundo ahora. Pero el mejor de la historia soy yo.", c: "Entrevista · 2012", cat: "Rivales" },
+  { t: "La FIFA es la mafia más grande del mundo.", c: "Entrevista · 2015", cat: "Política" },
+  { t: "Ganar la Copa del Mundo con Argentina fue cumplir el sueño que soñé de chico.", c: "Autobiografía", cat: "Mundiales" },
+  { t: "En Nápoles fui un dios. Y eso pesa.", c: "Corriere della Sera · 2000", cat: "Nápoles" },
+  { t: "Mis hijos son lo más lindo que me pasó en la vida, después de la pelota.", c: "Programa de TV · 2015", cat: "Familia" },
+  { t: "De los golpes aprendí más que de los triunfos.", c: "Autobiografía", cat: "Lucha" },
+  { t: "La zurda mía es la mano de Dios en la tierra.", c: "Entrevista humorística · 1993", cat: "Humor" },
+  { t: "Les presento al hombre que me hace correr: Goycochea.", c: "Italia 90 · conferencia", cat: "Humor" },
+  { t: "Con Bilardo ganamos el mundo. Sin él no lo hubiéramos ganado.", c: "Autobiografía", cat: "Rivales" },
+  { t: "Cuando vuelvo a Nápoles, siento que vuelvo a casa.", c: "Visita a Nápoles · 2017", cat: "Nápoles" },
+];
+
+let idx = 0;
+let animando = false;
+const historial = new Set();
+
+function nuevaFrase() {
+  if (animando) return;
+  animando = true;
+  const cont = document.getElementById('contenido');
+  cont.classList.add('saliendo');
+  setTimeout(() => {
+    const disponibles = frases.map((_, i) => i).filter(i => !historial.has(i));
+    const pool = disponibles.length > 0 ? disponibles : frases.map((_, i) => i);
+    idx = pool[Math.floor(Math.random() * pool.length)];
+    historial.add(idx);
+    if (historial.size >= frases.length) historial.clear();
+    const f = frases[idx];
+    document.getElementById('fraseTxt').textContent = f.t;
+    document.getElementById('fraseCtx').textContent = f.c;
+    document.getElementById('catBadge').textContent = f.cat;
+    cont.classList.remove('saliendo');
+    animando = false;
+  }, 320);
+}
+
+function setTema(tema, btn) {
+  const stage = document.getElementById('stage');
+  stage.className = 'stage tema-' + tema;
+  document.querySelectorAll('.tema-btn').forEach(b => b.classList.remove('activo'));
+  btn.classList.add('activo');
+}
+
+function modoStory() {
+  document.body.classList.toggle('story-mode');
+  if (document.body.classList.contains('story-mode')) {
+    // tap anywhere to exit
+    document.getElementById('stage').addEventListener('click', salirStory, { once: true });
+  }
+}
+function salirStory() {
+  document.body.classList.remove('story-mode');
+}
+</script>
+</body>
+</html>
